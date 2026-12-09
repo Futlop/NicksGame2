@@ -304,6 +304,12 @@ MonoBehaviour:
     count: 10
   - item: {fileID: 11400000, guid: 5046bab9cd48f734e91a5e9999339cb1, type: 2}
     count: 10
+  ballSlots:
+  - item: {fileID: 11400000, guid: 8c988342c0d838d478574f3e0018e122, type: 2}
+    count: 4
+  - item: {fileID: 11400000, guid: ada73441ceb9c834ebb6b397c3734363, type: 2}
+    count: 2
+  tmSlots: []
 --- !u!1 &6471402316155714243
 GameObject:
   m_ObjectHideFlags: 0

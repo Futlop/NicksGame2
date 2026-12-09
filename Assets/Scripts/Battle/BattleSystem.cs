@@ -380,9 +380,9 @@ public class BattleSystem : MonoBehaviour
             {
                 playerUnit.Hud.SetLevel();
                 yield return dialogBox.TypeDialog($"{playerUnit.Creature.Base.Name} grew to level {playerUnit.Creature.Level}!");
-                int oldHP = playerUnit.Creature.HP;
+                int oldHP = playerUnit.Creature.MaxHP;
                 playerUnit.Creature.CalculateStats();
-                playerUnit.Creature.IncreaseHP(playerUnit.Creature.HP - oldHP);
+                playerUnit.Creature.IncreaseHP(playerUnit.Creature.MaxHP - oldHP);
                 playerUnit.Hud.HPBar.SetHP((float) playerUnit.Creature.HP / playerUnit.Creature.MaxHP);
 
                 // Try to learn a new move
