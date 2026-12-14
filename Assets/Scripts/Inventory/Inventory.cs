@@ -29,27 +29,31 @@ public class Inventory : MonoBehaviour
         return allSlots[categoryIndex];
     }
 
-    public ItemBase UseItem(int itemIndex, Creature selectedCreature)
+    public ItemBase UseItem(int itemIndex, Creature selectedCreature, int selectedCategory)
     {
-        var item = slots[itemIndex].Item;
+        var currentSlots = GetSlotsByCategory(selectedCategory);
+
+        var item = currentSlots[itemIndex].Item;
         bool itemUsed = item.Use(selectedCreature);
 
         if (itemUsed)
         {
-            RemoveItem(item);
+            RemoveItem(item, selectedCategory);
             return item;
         }
 
         return null;
     }
 
-    public void RemoveItem(ItemBase item)
+    public void RemoveItem(ItemBase item, int category)
     {
-        var itemslot = slots.First(slot => slot.Item == item);
+        var currentSlots = GetSlotsByCategory(category);
+
+        var itemslot = currentSlots.First(slot => slot.Item == item);
         itemslot.Count--;
 
         if(itemslot.Count == 0)
-            slots.Remove(itemslot);
+            currentSlots.Remove(itemslot);
 
         OnUpdated?.Invoke();
     }

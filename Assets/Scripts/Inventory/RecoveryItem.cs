@@ -72,7 +72,7 @@ public class RecoveryItem : ItemBase
         // Status restoration
         if(recoverAllStatus || status != ConditionID.none)
         {
-            if(creature.Status == null && creature.VolatileStatus != null)
+            if(creature.Status == null && creature.VolatileStatus == null)
                 return false;
 
             if (recoverAllStatus)

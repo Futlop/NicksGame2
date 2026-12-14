@@ -119,4 +119,13 @@ public class BattleHud : MonoBehaviour
     {
         yield return new WaitUntil(() => hpBar.IsUpdating == false);
     }
+
+    public void ClearData()
+    {
+        if(_creature != null)
+        {
+            _creature.OnHPChanged -= UpdateHP;
+            _creature.OnStatusChanged -= SetStatusText;
+        }
+    }
 }

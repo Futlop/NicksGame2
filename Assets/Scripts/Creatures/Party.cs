@@ -23,7 +23,7 @@ public class Party : MonoBehaviour
         }
     }
 
-    private void Start()
+    private void Awake()
     {
         foreach(var creature in creatures)
         {
