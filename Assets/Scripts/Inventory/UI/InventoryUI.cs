@@ -21,7 +21,7 @@ public class InventoryUI : MonoBehaviour
 
     [SerializeField] PartyScreen partyScreen;
 
-    Action onItemUsed;
+    Action<ItemBase> onItemUsed;
 
     int selectedItem = 0;
     int selectedCategory = 0;
@@ -46,7 +46,7 @@ public class InventoryUI : MonoBehaviour
         inventory.OnUpdated += UpdateItemList;
     }
 
-    public void HandleUpdate(Action onBack, Action onItemUsed=null)
+    public void HandleUpdate(Action onBack, Action<ItemBase> onItemUsed=null)
     {
         this.onItemUsed = onItemUsed;
 
@@ -81,7 +81,7 @@ public class InventoryUI : MonoBehaviour
                 UpdateItemSelection();
 
             if(Input.GetKeyDown(KeyCode.Z))
-                OpenPartyScreen();
+                ItemSelection();
 
             else if(Input.GetKeyDown(KeyCode.X))
                 onBack?.Invoke();
@@ -102,6 +102,18 @@ public class InventoryUI : MonoBehaviour
         
     }
 
+    void ItemSelection()
+    {
+        if(selectedCategory == (int)ItemCategory.Balls)
+        {
+            StartCoroutine(UseItem());
+        }
+        else
+        {
+            OpenPartyScreen();
+        }
+    }
+
     IEnumerator UseItem()
     {
         state = InventoryUIState.Busy;
@@ -109,8 +121,9 @@ public class InventoryUI : MonoBehaviour
         var usedItem = inventory.UseItem(selectedItem, partyScreen.SelectedMember, selectedCategory);
         if(usedItem != null)
         {
-            yield return DialogManager.Instance.ShowDialogText($"The player used the {usedItem.Name}!");
-            onItemUsed?.Invoke();
+            if(!(usedItem is BallItem))
+                yield return DialogManager.Instance.ShowDialogText($"The player used the {usedItem.Name}!");
+            onItemUsed?.Invoke(usedItem);
         }
         else
         {

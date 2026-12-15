@@ -474,11 +474,9 @@ public class BattleSystem : MonoBehaviour
                 state = BattleState.ActionSelection;
             };
 
-            Action onItemUsed = () =>
+            Action<ItemBase> onItemUsed = (ItemBase usedItem) =>
             {
-                state = BattleState.Busy;
-                inventoryUI.gameObject.SetActive(false);
-                StartCoroutine(RunTurns(BattleAction.UseItem));
+                StartCoroutine(OnItemUsed(usedItem));
             };
 
             inventoryUI.HandleUpdate(onBack, onItemUsed);
@@ -699,7 +697,20 @@ public class BattleSystem : MonoBehaviour
         state = BattleState.RunningTurn;
     }
 
-    IEnumerator ThrowBall()
+    IEnumerator OnItemUsed(ItemBase usedItem)
+    {
+        state = BattleState.Busy;
+        inventoryUI.gameObject.SetActive(false);
+
+        if(usedItem is BallItem)
+        {
+            yield return ThrowBall((BallItem)usedItem);
+        }
+
+        StartCoroutine(RunTurns(BattleAction.UseItem));
+    }
+
+    IEnumerator ThrowBall(BallItem ballItem)
     {
         state = BattleState.Busy;
 
@@ -710,17 +721,18 @@ public class BattleSystem : MonoBehaviour
             yield break;
         }
 
-        yield return dialogBox.TypeDialog($"{player.Name} used a Basic Ball!");
+        yield return dialogBox.TypeDialog($"{player.Name} used a {ballItem.Name}!");
 
         var ballObj = Instantiate(ballSprite, playerUnit.transform.position - new Vector3(2, 0), Quaternion.identity);
         var ball = ballObj.GetComponent<SpriteRenderer>();
+        ball.sprite = ballItem.Icon;
 
         // Animations
         yield return ball.transform.DOJump(enemyUnit.transform.position + new Vector3(0, 2), 2f, 1, 1f).WaitForCompletion();
         yield return enemyUnit.PlayCaptureAnimation();
         yield return ball.transform.DOMoveY(enemyUnit.transform.position.y - 1.5f, 0.5f).WaitForCompletion();
 
-        int shakeCount = TryToCatchCreature(enemyUnit.Creature);
+        int shakeCount = TryToCatchCreature(enemyUnit.Creature, ballItem);
 
         for(int i = 0; i < Mathf.Min(shakeCount, 3); i++)
         {
@@ -759,9 +771,9 @@ public class BattleSystem : MonoBehaviour
         }
     }
 
-    int TryToCatchCreature(Creature creature)
+    int TryToCatchCreature(Creature creature, BallItem ballItem)
     {
-        float a = (3 * creature.MaxHP - 2 * creature.HP) * creature.Base.CatchRate * ConditionsDB.GetStatusBonus(creature.Status) / (3 * creature.MaxHP);
+        float a = (3 * creature.MaxHP - 2 * creature.HP) * creature.Base.CatchRate * ballItem.CatchRateModifier * ConditionsDB.GetStatusBonus(creature.Status) / (3 * creature.MaxHP);
 
         if(a >= 255)
             return 4;
